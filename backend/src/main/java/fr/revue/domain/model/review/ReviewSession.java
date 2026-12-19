@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import fr.revue.domain.exception.CardNotReviewableException;
 
 public final class ReviewSession {
   private final Set<UUID> proposedCardIds;
@@ -29,13 +30,33 @@ public final class ReviewSession {
     return Set.copyOf(pending);
   }
 
-  private ReviewSession(LocalDate date, Set<UUID> proposedCardIds) {
+  private ReviewSession(
+      LocalDate date,
+      Set<UUID> proposedCardIds,
+      Set<UUID> reviewedCardIds) {
     this.date = Objects.requireNonNull(date);
     this.proposedCardIds = Set.copyOf(proposedCardIds);
-    this.reviewedCardIds = Set.of();
+    this.reviewedCardIds = Set.copyOf(reviewedCardIds);
   }
 
   public static ReviewSession start(LocalDate date, Set<UUID> proposedCardIds) {
-    return new ReviewSession(date, proposedCardIds);
+    return new ReviewSession(date, proposedCardIds, Set.of());
+  }
+
+  public boolean isPending(UUID cardId) {
+    return proposedCardIds.contains(cardId)
+        && !reviewedCardIds.contains(cardId);
+  }
+
+  public ReviewSession markReviewed(UUID cardId) {
+    if (!isPending(cardId)) {
+      throw new CardNotReviewableException(
+          "Card is not pending in this review session: " + cardId);
+    }
+
+    Set<UUID> reviewed = new HashSet<>(reviewedCardIds);
+    reviewed.add(cardId);
+
+    return new ReviewSession(date, proposedCardIds, reviewed);
   }
 }
