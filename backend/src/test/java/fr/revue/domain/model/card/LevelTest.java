@@ -1,6 +1,7 @@
 package fr.revue.domain.model.card;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -51,5 +52,24 @@ class LevelTest {
     @EnumSource(value = Level.class, names = "STABILIZED", mode = EnumSource.Mode.EXCLUDE)
     void review_levels_are_not_stabilized(Level level) {
         assertThat(level.isStabilized()).isFalse();
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "LEVEL_1, 1",
+            "LEVEL_2, 2",
+            "LEVEL_3, 3",
+            "LEVEL_4, 5",
+            "LEVEL_5, 8",
+            "LEVEL_6, 13"
+    })
+    void review_interval_follows_the_fibonacci_sequence(Level level, int expectedDays) {
+        assertThat(level.reviewIntervalInDays()).isEqualTo(expectedDays);
+    }
+
+    @Test
+    void a_stabilized_level_has_no_review_interval() {
+        assertThatThrownBy(Level.STABILIZED::reviewIntervalInDays)
+                .isInstanceOf(IllegalStateException.class);
     }
 }
