@@ -72,6 +72,26 @@ class CardTest {
     }
 
     @Test
+    void evaluating_a_measure_uses_the_card_metric_and_threshold() {
+        Card card = Card.create(MODULE, Metric.CYCLOMATIC_COMPLEXITY, THRESHOLD, Set.of());
+        Measure measure = new Measure(new BigDecimal("12"));
+
+        Evaluation evaluation = card.evaluate(measure);
+
+        assertThat(evaluation).isEqualTo(Evaluation.of(Metric.CYCLOMATIC_COMPLEXITY, THRESHOLD, measure));
+    }
+
+    @Test
+    void evaluating_a_measure_does_not_change_the_card() {
+        Card card = Card.create(MODULE, Metric.CYCLOMATIC_COMPLEXITY, THRESHOLD, Set.of());
+
+        card.evaluate(new Measure(new BigDecimal("30")));
+
+        assertThat(card.level()).isEqualTo(Level.LEVEL_1);
+        assertThat(card.lastReviewDate()).isEmpty();
+    }
+
+    @Test
     void rejects_a_card_without_metric() {
         assertThatThrownBy(() -> Card.create(MODULE, null, THRESHOLD, Set.of()))
                 .isInstanceOf(NullPointerException.class);

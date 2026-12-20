@@ -1,7 +1,5 @@
 package fr.revue.domain.model.card;
 
-import java.math.BigDecimal;
-
 public enum Metric {
     TEST_COVERAGE("Couverture de test", "%", Comparison.AT_LEAST),
     CYCLOMATIC_COMPLEXITY("Complexité cyclomatique maximale", "", Comparison.AT_MOST),
@@ -31,7 +29,7 @@ public enum Metric {
         return comparison;
     }
 
-    public boolean isRespected(BigDecimal measure, Threshold threshold) {
+    public boolean isRespected(Measure measure, Threshold threshold) {
         return comparison.isRespected(measure, threshold);
     }
 }

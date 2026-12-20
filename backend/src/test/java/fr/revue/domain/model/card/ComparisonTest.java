@@ -13,7 +13,7 @@ class ComparisonTest {
     @ParameterizedTest
     @CsvSource({"9.99, false", "10, true", "10.01, true"})
     void at_least_is_respected_when_the_measure_reaches_the_threshold(String measure, boolean expected) {
-        boolean respected = Comparison.AT_LEAST.isRespected(new BigDecimal(measure), THRESHOLD);
+        boolean respected = Comparison.AT_LEAST.isRespected(new Measure(new BigDecimal(measure)), THRESHOLD);
 
         assertThat(respected).isEqualTo(expected);
     }
@@ -21,7 +21,7 @@ class ComparisonTest {
     @ParameterizedTest
     @CsvSource({"9.99, true", "10, true", "10.01, false"})
     void at_most_is_respected_when_the_measure_does_not_exceed_the_threshold(String measure, boolean expected) {
-        boolean respected = Comparison.AT_MOST.isRespected(new BigDecimal(measure), THRESHOLD);
+        boolean respected = Comparison.AT_MOST.isRespected(new Measure(new BigDecimal(measure)), THRESHOLD);
 
         assertThat(respected).isEqualTo(expected);
     }

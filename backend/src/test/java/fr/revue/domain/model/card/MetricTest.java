@@ -24,7 +24,7 @@ class MetricTest {
 
     @Test
     void evaluates_a_measure_with_its_own_comparison() {
-        BigDecimal measure = new BigDecimal("85");
+        Measure measure = new Measure(new BigDecimal("85"));
 
         assertThat(Metric.TEST_COVERAGE.isRespected(measure, THRESHOLD)).isTrue();
         assertThat(Metric.DUPLICATION_RATE.isRespected(measure, THRESHOLD)).isFalse();

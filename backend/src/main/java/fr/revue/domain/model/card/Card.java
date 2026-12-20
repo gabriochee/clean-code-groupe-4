@@ -65,6 +65,10 @@ public final class Card {
         return Optional.ofNullable(lastReviewDate);
     }
 
+    public Evaluation evaluate(Measure measure) {
+        return Evaluation.of(metric, threshold, measure);
+    }
+
     public boolean hasAnyTagOf(Set<Tag> searchedTags) {
         return searchedTags.stream().anyMatch(tags::contains);
     }
