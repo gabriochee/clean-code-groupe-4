@@ -11,6 +11,8 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.Set;
+import java.util.UUID;
 
 public final class StartReviewSession {
 
@@ -33,8 +35,12 @@ public final class StartReviewSession {
   public StartedReviewSession execute(Optional<LocalDate> requestedDate) {
     var date = requestedDate.orElseGet(() -> LocalDate.now(clock));
 
+    var pendingCardIds = pendingCardsFromPreviousSession(date);
+
     var cards = cardRepository.findAll().stream()
-        .filter(card -> schedulePolicy.isDue(card, date))
+        .filter(card -> !card.level().isStabilized())
+        .filter(card -> pendingCardIds.contains(card.id())
+            || schedulePolicy.isDue(card, date))
         .toList();
 
     var cardIds = cards.stream()
@@ -48,5 +54,11 @@ public final class StartReviewSession {
     }
 
     return new StartedReviewSession(date, cards);
+  }
+
+  private Set<UUID> pendingCardsFromPreviousSession(LocalDate date) {
+    return sessionRepository.findLatestBefore(date)
+        .map(ReviewSession::pendingCardIds)
+        .orElseGet(Set::of);
   }
 }

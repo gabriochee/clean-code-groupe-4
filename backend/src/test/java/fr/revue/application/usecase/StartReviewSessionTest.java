@@ -6,6 +6,7 @@ import fr.revue.domain.model.card.Level;
 import fr.revue.domain.service.ReviewSchedulePolicy;
 import fr.revue.infrastructure.persistence.InMemoryCardRepository;
 import fr.revue.infrastructure.persistence.InMemoryReviewSessionRepository;
+import fr.revue.domain.model.review.ReviewSession;
 
 import org.junit.jupiter.api.Test;
 
@@ -79,6 +80,63 @@ class StartReviewSessionTest {
 
     assertTrue(result.cards().isEmpty());
     assertTrue(sessions.findByDate(TODAY).isPresent());
+  }
+
+  @Test
+  void shouldCarryOverUnreviewedCard() {
+    var card = addCard(Level.LEVEL_2);
+
+    var previousSession = ReviewSession.start(
+        TODAY.plusDays(1),
+        Set.of(card.id()));
+
+    sessions.createIfAbsent(previousSession);
+
+    var result = useCase.execute(
+        Optional.of(TODAY.plusDays(4)));
+
+    assertEquals(List.of(card), result.cards());
+  }
+
+  @Test
+  void shouldNotCarryOverReviewedCard() {
+    var card = addCard(Level.LEVEL_2);
+
+    var previousSession = ReviewSession.start(
+        TODAY.plusDays(1),
+        Set.of(card.id())).markReviewed(card.id());
+
+    sessions.createIfAbsent(previousSession);
+
+    var result = useCase.execute(
+        Optional.of(TODAY.plusDays(2)));
+
+    assertTrue(result.cards().isEmpty());
+  }
+
+  @Test
+  void shouldNotDuplicateDueAndPendingCard() {
+    var card = addCard(Level.LEVEL_1);
+
+    useCase.execute(Optional.of(TODAY));
+
+    var result = useCase.execute(
+        Optional.of(TODAY.plusDays(1)));
+
+    assertEquals(List.of(card), result.cards());
+  }
+
+  @Test
+  void shouldNotCarryOverStabilizedCard() {
+    var card = addCard(Level.STABILIZED);
+
+    sessions.createIfAbsent(
+        ReviewSession.start(TODAY, Set.of(card.id())));
+
+    var result = useCase.execute(
+        Optional.of(TODAY.plusDays(1)));
+
+    assertTrue(result.cards().isEmpty());
   }
 
   private Card addCard(Level level) {
