@@ -34,7 +34,7 @@ describe('ReviewSessionPanel', () => {
       ],
     })
 
-    render(<ReviewSessionPanel />)
+    render(<ReviewSessionPanel onReviewed={vi.fn()} />)
 
     await userEvent.click(
       screen.getByRole('button', { name: 'Démarrer la session' })
@@ -51,7 +51,7 @@ describe('ReviewSessionPanel', () => {
       cards: [],
     })
 
-    render(<ReviewSessionPanel />)
+    render(<ReviewSessionPanel onReviewed={vi.fn()} />)
 
     await userEvent.click(
       screen.getByRole('button', { name: 'Démarrer la session' })
@@ -67,7 +67,7 @@ describe('ReviewSessionPanel', () => {
       new Error('Une session existe déjà.')
     )
 
-    render(<ReviewSessionPanel />)
+    render(<ReviewSessionPanel onReviewed={vi.fn()} />)
 
     await userEvent.click(
       screen.getByRole('button', { name: 'Démarrer la session' })
@@ -104,7 +104,8 @@ describe('ReviewSessionPanel', () => {
       waived: false,
     })
 
-    render(<ReviewSessionPanel />)
+    const onReviewed = vi.fn()
+    render(<ReviewSessionPanel onReviewed={onReviewed} />)
 
     const user = userEvent.setup()
 
@@ -121,5 +122,7 @@ describe('ReviewSessionPanel', () => {
     expect(
       await screen.findByText('Aucune fiche à réviser.')
     ).toBeInTheDocument()
+
+    expect(onReviewed).toHaveBeenCalledTimes(1)
   })
 })
