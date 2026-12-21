@@ -1,6 +1,14 @@
+import { useState } from 'react'
+import { CardsPanel } from './features/cards/CardsPanel'
 import { ReviewSessionPanel } from './features/sessions/ReviewSessionPanel'
 
 function App() {
+  const [refreshVersion, setRefreshVersion] = useState(0)
+
+  function handleReviewed() {
+    setRefreshVersion((version) => version + 1)
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
@@ -12,7 +20,8 @@ function App() {
       </header>
 
       <main className="mx-auto max-w-6xl space-y-6 px-6 py-8">
-        <ReviewSessionPanel />
+        <CardsPanel refreshVersion={refreshVersion} />
+        <ReviewSessionPanel onReviewed={handleReviewed} />
       </main>
     </div>
   )

@@ -5,7 +5,13 @@ import type { ReviewSession } from './types'
 import { CardReviewForm } from '../evaluation/CardReviewForm'
 import type { ReviewOutcome } from '../evaluation/types'
 
-export function ReviewSessionPanel() {
+interface ReviewSessionPanelProps {
+  onReviewed: () => void
+}
+
+export function ReviewSessionPanel({
+  onReviewed,
+}: ReviewSessionPanelProps) {
   const [date, setDate] = useState('')
   const [session, setSession] = useState<ReviewSession | null>(null)
   const [isLoading, setIsLoading] = useState(false)
@@ -43,6 +49,8 @@ export function ReviewSessionPanel() {
         ),
       }
     })
+
+    onReviewed()
   }
 
   return (
