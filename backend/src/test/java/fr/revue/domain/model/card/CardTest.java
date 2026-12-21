@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -69,6 +70,32 @@ class CardTest {
         Card card = Card.create(MODULE, Metric.CYCLOMATIC_COMPLEXITY, THRESHOLD, Set.of(BACK));
 
         assertThat(card.hasAnyTagOf(Set.of(FRONT))).isFalse();
+    }
+
+    @Test
+    void a_reviewed_card_gets_its_new_level_and_review_date_but_keeps_everything_else() {
+        Card card = Card.create(MODULE, Metric.CYCLOMATIC_COMPLEXITY, THRESHOLD, Set.of(BACK));
+        LocalDate reviewDate = LocalDate.of(2026, 12, 21);
+
+        Card reviewed = card.reviewed(Level.LEVEL_2, reviewDate);
+
+        assertThat(reviewed.id()).isEqualTo(card.id());
+        assertThat(reviewed.module()).isEqualTo(MODULE);
+        assertThat(reviewed.metric()).isEqualTo(Metric.CYCLOMATIC_COMPLEXITY);
+        assertThat(reviewed.threshold()).isEqualTo(THRESHOLD);
+        assertThat(reviewed.tags()).containsExactly(BACK);
+        assertThat(reviewed.level()).isEqualTo(Level.LEVEL_2);
+        assertThat(reviewed.lastReviewDate()).contains(reviewDate);
+    }
+
+    @Test
+    void reviewing_a_card_does_not_change_the_original() {
+        Card card = Card.create(MODULE, Metric.CYCLOMATIC_COMPLEXITY, THRESHOLD, Set.of());
+
+        card.reviewed(Level.LEVEL_2, LocalDate.of(2026, 12, 21));
+
+        assertThat(card.level()).isEqualTo(Level.LEVEL_1);
+        assertThat(card.lastReviewDate()).isEmpty();
     }
 
     @Test
