@@ -2,6 +2,8 @@ package fr.revue.infrastructure.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import fr.revue.application.usecase.CreateCard;
+import fr.revue.application.usecase.GetCards;
 import fr.revue.domain.port.CardRepository;
 import fr.revue.infrastructure.persistence.InMemoryCardRepository;
 import fr.revue.infrastructure.persistence.InitialCards;
@@ -17,6 +19,14 @@ class CardConfigurationTest {
 
             assertThat(repository).isInstanceOf(InMemoryCardRepository.class);
             assertThat(repository.findAll()).hasSize(InitialCards.all().size());
+        }
+    }
+
+    @Test
+    void provides_the_card_use_cases() {
+        try (var context = new AnnotationConfigApplicationContext(CardConfiguration.class)) {
+            assertThat(context.getBean(CreateCard.class)).isNotNull();
+            assertThat(context.getBean(GetCards.class)).isNotNull();
         }
     }
 }
