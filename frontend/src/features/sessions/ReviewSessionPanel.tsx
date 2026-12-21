@@ -2,6 +2,8 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { startReviewSession } from './api'
 import type { ReviewSession } from './types'
+import { CardReviewForm } from '../evaluation/CardReviewForm'
+import type { ReviewOutcome } from '../evaluation/types'
 
 export function ReviewSessionPanel() {
   const [date, setDate] = useState('')
@@ -26,6 +28,21 @@ export function ReviewSessionPanel() {
     } finally {
       setIsLoading(false)
     }
+  }
+
+  function handleReviewed(date: string, outcome: ReviewOutcome) {
+    setSession((current) => {
+      if (!current || current.date !== date) {
+        return current
+      }
+
+      return {
+        ...current,
+        cards: current.cards.filter(
+          (card) => card.id !== outcome.card.id
+        ),
+      }
+    })
   }
 
   return (
@@ -69,14 +86,17 @@ export function ReviewSessionPanel() {
           {session.cards.length === 0 ? (
             <p>Aucune fiche à réviser.</p>
           ) : (
-            <ul className="space-y-3">
+            <ul className="space-y-3" key={session.date}>
               {session.cards.map((card) => (
-                <li
-                  key={card.id}
-                  className="rounded-lg border border-slate-200 p-4"
-                >
-                  <p className="font-semibold">{card.module}</p>
-                  <p>{card.level}</p>
+                <li key={card.id} className="space-y-2">
+                  <p>Niveau : {card.level}</p>
+
+                  <CardReviewForm
+                    card={card}
+                    onReviewed={(outcome) =>
+                      handleReviewed(session.date, outcome)
+                    }
+                  />
                 </li>
               ))}
             </ul>
