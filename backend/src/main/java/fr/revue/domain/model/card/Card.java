@@ -65,6 +65,10 @@ public final class Card {
         return Optional.ofNullable(lastReviewDate);
     }
 
+    public Card reviewed(Level newLevel, LocalDate reviewedOn) {
+        return new Card(id, module, metric, threshold, tags, newLevel, Objects.requireNonNull(reviewedOn));
+    }
+
     public boolean hasAnyTagOf(Set<Tag> searchedTags) {
         return searchedTags.stream().anyMatch(tags::contains);
     }
