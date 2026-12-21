@@ -1,5 +1,6 @@
 package fr.revue.infrastructure.web.error;
 
+import fr.revue.domain.exception.CardNotFoundException;
 import fr.revue.domain.exception.CardNotReviewableException;
 import fr.revue.domain.exception.InvalidInputException;
 import fr.revue.domain.exception.ReviewSessionAlreadyExistsException;
@@ -17,6 +18,11 @@ public class ApiExceptionHandler {
     @ExceptionHandler({InvalidInputException.class, CardNotReviewableException.class})
     public ResponseEntity<ErrorResponse> handleBadRequest(RuntimeException exception) {
         return error(HttpStatus.BAD_REQUEST, exception.getMessage());
+    }
+
+    @ExceptionHandler(CardNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNotFound(CardNotFoundException exception) {
+        return error(HttpStatus.NOT_FOUND, exception.getMessage());
     }
 
     @ExceptionHandler(ReviewSessionAlreadyExistsException.class)
